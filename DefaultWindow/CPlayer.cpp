@@ -27,7 +27,7 @@ CPlayer::CPlayer()
 	m_bFalling(false), m_bAttack(false),m_bMove(false), m_bMoveStart(false), 
 	m_bMoveTime(0.f), m_bChangeDirection(false),m_bLadder(false),
 	m_bLadderTriggerEnter(false), m_bCrouch(false), m_tComboPreTime(0.f), m_TotalCombo(0),
-	m_bCharge(false), m_bMaxCharge(false), m_bIntro(true), m_bPortalEnter(false), m_fPortalTime(0.f),
+	m_bCharge(false), m_bMaxCharge(false), m_bIntro(true), m_bPortalEnter(false),
 	m_ePreStage(STAGE_TYPE::END), m_pHpBar(nullptr), m_fOffSetPower(0.f), m_bCreateArrow(false), m_pItemUseParticle(nullptr)
 {
 	ZeroMemory(&m_tComboInfo, sizeof(COMBOINFO));
@@ -123,17 +123,14 @@ int CPlayer::Update()
 
 	if (m_eCurState == DEATH_END)
 	{
-		m_tEnterDeathMenu.m_fTime += fDT;
+		m_DeathMenuAlarm.On();
+		m_DeathMenuAlarm.Update(fDT);
 		if (IsAnimeEnd())
 			m_bStopFrame = true;
 
-		if (m_tEnterDeathMenu.m_fTime >= m_tEnterDeathMenu.m_fTimeMax && m_bStopFrame &&!m_bEnterDeathMenu)
-		{
-			CStageManager::Get_Instance()->Reset_Alpha();
-			CStageManager::Get_Instance()->SetChangeScene(true, STAGE_TYPE::DEATHMENU);
-			m_bEnterDeathMenu = true;
+		if (!m_DeathMenuAlarm.Is_Running())
 			return NOEVENT;
-		}
+	
 
 	}
 
@@ -432,8 +429,6 @@ void CPlayer::Create_Arrow()
 		CStageManager::Get_Instance()->GetCurScene()->AddObject(pArrow, OBJID::OBJ_ARROW);
 		CSoundMgr::Get_Instance()->PlaySound(L"Arrow.wav", SOUND_EFFECT, 1.f);
 		m_bCreateArrow = true;
-
-		//m_fChargeTime = 0.f;
 		m_bCharge = false;
 
 		return;
@@ -470,7 +465,6 @@ void CPlayer::Create_Arrow()
 
 		}
 		m_ChargeTimer.Reset();
-		//m_fChargeTime = 0.f;
 		m_bMaxCharge = false;
 		m_bCharge = false;
 	}
@@ -895,7 +889,6 @@ void CPlayer::BowAttack()
 {
 	CheckTrue(m_bAttack);
 	m_ChargeTimer.Reset();
-	//m_fChargeTime = 0.f;
 
 	if (m_bFalling || m_bJump)
 	{
@@ -914,7 +907,6 @@ void CPlayer::BowAttack()
 void CPlayer::Bow_Charge()
 {
 	m_ChargeTimer.Update(fDT);
-	//m_fChargeTime += fDT;
 	if (m_ChargeTimer.Is_Over())
 	{
 		if(!m_bCharge)
@@ -1009,14 +1001,8 @@ void CPlayer::Change_PortalEnter()
 {
 	if (!m_bPortalEnter)
 	{
-
-		m_fPortalTime += fDT;
-		if (m_fPortalTime > 0.8f)
-		{
-			m_fPortalTime = 0.f;
-			m_bPortalEnter = true;
-		}
-
+		m_MoveSceneAlarm.On();
+		m_MoveSceneAlarm.Update(fDT);
 	}
 }
 
@@ -2253,7 +2239,6 @@ void CPlayer::Set_State_After_Time()
 			m_bAttack = false;
 			m_bCharge = false;
 			m_ChargeTimer.Reset();
-			//m_fChargeTime = 0.f;
 			m_bMaxCharge = false;
 			
 		}
@@ -2335,35 +2320,6 @@ void CPlayer::Update_DownJump()
 	}
 }
 
-void CPlayer::Initialize_Alarms()
-{
-	//Alarm.Set_Alarm(N초후, 실행시킬 함수)
-	//인트로 알람
-	m_IntroAlam.Set_Alarm(2.f, [this]() {m_bIntro = false;});
-	m_IntroAlam.On();
-
-	//Falling 알람
-	m_FallingAlarm.Set_Alarm(0.5f, [this]()
-	{	
-		if (m_bJump)
-		{
-			m_bJump = false;
-			if (m_eCurState != JUMP_ATTACK && m_eCurState != JUMP_BOW)
-				m_eCurState = FALLING;
-		}
-	});
-
-
-	
-	m_MoveAlarm.Set_Alarm(0.4f,[this]() {m_bMoveStart = false; });
-	m_TurnAlarm.Set_Alarm(0.2f, [this]() {m_eCurState = IDLE; m_fSpeed = 200.f; });
-}
-
-void CPlayer::Initialize_Timers()
-{
-	m_WalkTimer.Set_Timer(0.3f);
-	m_ChargeTimer.Set_Timer(1.f);
-}
 
 void CPlayer::OffSet_End()
 {
@@ -2562,7 +2518,47 @@ void CPlayer::GetHit(CColider* _pOther)
 	
 }
 
+//////////////////////////////////////////////////////////////////////////////////////
+void CPlayer::Initialize_Alarms()
+{
+	//Alarm.Set_Alarm(N초후, 실행시킬 함수)
+	//인트로 알람
+	m_IntroAlam.Set_Alarm(2.f, [this]() {m_bIntro = false; });
+	m_IntroAlam.On();
 
+	//Falling 알람
+	m_FallingAlarm.Set_Alarm(0.5f, [this]()
+		{
+			if (m_bJump)
+			{
+				m_bJump = false;
+				if (m_eCurState != JUMP_ATTACK && m_eCurState != JUMP_BOW)
+					m_eCurState = FALLING;
+			}
+		});
+
+
+	m_MoveAlarm.Set_Alarm(0.4f, [this]() {m_bMoveStart = false; });
+	m_TurnAlarm.Set_Alarm(0.2f, [this]() {m_eCurState = IDLE; m_fSpeed = 200.f; });
+	m_MoveSceneAlarm.Set_Alarm(0.8f, [this]() {m_bPortalEnter = true; });
+	m_DeathMenuAlarm.Set_Alarm(1.f, [this]() 
+		{
+			if (m_bStopFrame && !m_bEnterDeathMenu)
+			{
+				CStageManager::Get_Instance()->Reset_Alpha();
+				CStageManager::Get_Instance()->SetChangeScene(true, STAGE_TYPE::DEATHMENU);
+				m_bEnterDeathMenu = true;
+			}
+		});
+
+
+}
+
+void CPlayer::Initialize_Timers()
+{
+	m_WalkTimer.Set_Timer(0.3f);
+	m_ChargeTimer.Set_Timer(1.f);
+}
 
 
 

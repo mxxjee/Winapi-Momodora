@@ -158,8 +158,6 @@ private:
 
 private:
     bool                m_bCharge;
-    float               m_fChargeTime;
-    float               m_fChargeTimeMax;
     float               m_bMaxCharge;
     bool                m_bCreateArrow;
     bool                m_bUseItem=false;
@@ -177,6 +175,9 @@ private:
     Alarm       m_DownJumpAlarm;
     Alarm       m_MoveAlarm;
     Alarm       m_TurnAlarm;
+    Alarm       m_MoveSceneAlarm;
+
+    Alarm       m_DeathMenuAlarm;
 private:
     /*Timer변수들 - N초 체크위해 사용*/
     Timer       m_WalkTimer;
@@ -213,7 +214,6 @@ private:
 
 private://포탈 무한루프 막기
     bool        m_bPortalEnter;
-    float        m_fPortalTime=0.f;
     STAGE_TYPE      m_ePreStage;
 
 
