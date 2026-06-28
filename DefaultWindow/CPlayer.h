@@ -132,7 +132,7 @@ public:
     void    Update_End();
 
 public:
-    void            Player_Death();//죽었을때 처리해야할 기능 모아둔 함수
+    void                Player_Death();//죽었을때 처리해야할 기능 모아둔 함수
 private:
     bool                m_bJump;
 
@@ -147,8 +147,7 @@ private:
 private:
     STATE               m_eCurState;
     STATE               m_ePreState;
-   
-    float               m_fFallingTime;
+  
     bool                m_bFalling;
 
 
@@ -170,8 +169,6 @@ private:
     bool                m_bMoveStart;
     float                m_bMoveTime;
 
-    float               m_fTurnTime;
-
 
 private:
     /*Alarm변수들 - 자동으로 N초 후 어떤 내용을 수행한다.*/
@@ -183,6 +180,7 @@ private:
 private:
     /*Timer변수들 - N초 체크위해 사용*/
     Timer       m_WalkTimer;
+    Timer       m_ChargeTimer;
     
 
 private:

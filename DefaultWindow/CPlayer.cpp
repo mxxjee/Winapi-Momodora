@@ -25,9 +25,9 @@
 CPlayer::CPlayer()
 	:m_bJump(false), m_iJumpCnt(0), m_bDownJump(false), m_eCurState(IDLE), m_ePreState(END),
 	m_bFalling(false), m_bAttack(false),m_bMove(false), m_bMoveStart(false), 
-	m_bMoveTime(0.f), m_bChangeDirection(false), m_fTurnTime(0.f), m_bLadder(false),
+	m_bMoveTime(0.f), m_bChangeDirection(false),m_bLadder(false),
 	m_bLadderTriggerEnter(false), m_bCrouch(false), m_tComboPreTime(0.f), m_TotalCombo(0),
-	m_bCharge(false),m_fChargeTime(0.f),m_fChargeTimeMax(1.f), m_bMaxCharge(false), m_bIntro(true), m_bPortalEnter(false), m_fPortalTime(0.f),
+	m_bCharge(false), m_bMaxCharge(false), m_bIntro(true), m_bPortalEnter(false), m_fPortalTime(0.f),
 	m_ePreStage(STAGE_TYPE::END), m_pHpBar(nullptr), m_fOffSetPower(0.f), m_bCreateArrow(false), m_pItemUseParticle(nullptr)
 {
 	ZeroMemory(&m_tComboInfo, sizeof(COMBOINFO));
@@ -433,7 +433,7 @@ void CPlayer::Create_Arrow()
 		CSoundMgr::Get_Instance()->PlaySound(L"Arrow.wav", SOUND_EFFECT, 1.f);
 		m_bCreateArrow = true;
 
-		m_fChargeTime = 0.f;
+		//m_fChargeTime = 0.f;
 		m_bCharge = false;
 
 		return;
@@ -469,7 +469,8 @@ void CPlayer::Create_Arrow()
 			
 
 		}
-		m_fChargeTime = 0.f;
+		m_ChargeTimer.Reset();
+		//m_fChargeTime = 0.f;
 		m_bMaxCharge = false;
 		m_bCharge = false;
 	}
@@ -893,7 +894,8 @@ void CPlayer::Attack()
 void CPlayer::BowAttack()
 {
 	CheckTrue(m_bAttack);
-	m_fChargeTime = 0.f;
+	m_ChargeTimer.Reset();
+	//m_fChargeTime = 0.f;
 
 	if (m_bFalling || m_bJump)
 	{
@@ -906,34 +908,28 @@ void CPlayer::BowAttack()
 		m_eCurState = BOW;
 
 	m_bAttack = true;
-
-	
-
-
-
 	
 }
 
 void CPlayer::Bow_Charge()
 {
-	
-	m_fChargeTime += fDT;
-	if (m_fChargeTime >1.f)
+	m_ChargeTimer.Update(fDT);
+	//m_fChargeTime += fDT;
+	if (m_ChargeTimer.Is_Over())
 	{
 		if(!m_bCharge)
 			m_bCharge = true;
 
-		m_pChargeParticle->Play(Vec2::Zero());
-	}
-
-	if (m_fChargeTime > m_fChargeTimeMax)
-	{
 		if (!m_bMaxCharge)
 		{
 			m_bMaxCharge = true;
 			CSoundMgr::Get_Instance()->PlaySoundW(L"Charge.wav", SOUND_CHARGE, 0.6f);
 		}
+
+		m_pChargeParticle->Play(Vec2::Zero());
 	}
+
+
 
 
 }
@@ -2256,7 +2252,8 @@ void CPlayer::Set_State_After_Time()
 			m_eCurState = IDLE;
 			m_bAttack = false;
 			m_bCharge = false;
-			m_fChargeTime = 0.f;
+			m_ChargeTimer.Reset();
+			//m_fChargeTime = 0.f;
 			m_bMaxCharge = false;
 			
 		}
@@ -2359,13 +2356,13 @@ void CPlayer::Initialize_Alarms()
 
 	
 	m_MoveAlarm.Set_Alarm(0.4f,[this]() {m_bMoveStart = false; });
-
 	m_TurnAlarm.Set_Alarm(0.2f, [this]() {m_eCurState = IDLE; m_fSpeed = 200.f; });
 }
 
 void CPlayer::Initialize_Timers()
 {
 	m_WalkTimer.Set_Timer(0.3f);
+	m_ChargeTimer.Set_Timer(1.f);
 }
 
 void CPlayer::OffSet_End()
