@@ -176,6 +176,7 @@ private:
 
     Alarm       m_DeathMenuAlarm;
     Alarm       m_SoundAlarm_FootStep;
+    Alarm       m_SoundAlarm_Ladder;
 
 private:
     /*Timer변수들 - N초 체크위해 사용*/
@@ -224,14 +225,6 @@ private:
 
 private:
         bool    m_bDown = false;    //엘베타고내려감,true
-
-
-private:
-    //소리관련 시간변수들
-    STATETIME       m_tFootStep;
-    STATETIME       m_tLadderSound;
-
-
 private:
     bool            m_bEnterDeathMenu=false;
     bool            m_bSave = false;

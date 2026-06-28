@@ -34,8 +34,6 @@ CPlayer::CPlayer()
 	ZeroMemory(&m_vColInitScale, sizeof(Vec2));
 
 	m_pSlashes.reserve(3);
-
-	m_tLadderSound = { 0.f,0.4f };
 	m_tEnd = { 0.f, 9.f };
 	m_tEndWait = { 0.f,5.f };
 
@@ -610,12 +608,8 @@ void CPlayer::Key_Input()
 			m_vPos.y -= (m_fSpeed*0.5f) * fDT;
 			m_eCurState = LADDER_UP;
 
-			m_tLadderSound.m_fTime += fDT;
-			if (m_tLadderSound.m_fTime >= m_tLadderSound.m_fTimeMax)
-			{
-				CSoundMgr::Get_Instance()->PlaySound(L"Ladder.wav", SOUND_EFFECT, 0.5f);
-				m_tLadderSound.m_fTime = 0.f;
-			}
+			m_SoundAlarm_Ladder.On();
+			m_SoundAlarm_Ladder.Update(fDT);
 		}
 
 		if (CKeyMgr::Get_Instance()->Key_Pressing(VK_DOWN))
@@ -623,12 +617,8 @@ void CPlayer::Key_Input()
 			m_vPos.y += m_fSpeed * fDT;
 			m_eCurState = LADDER_DOWN;
 
-			m_tLadderSound.m_fTime += fDT;
-			if (m_tLadderSound.m_fTime >= m_tLadderSound.m_fTimeMax)
-			{
-				CSoundMgr::Get_Instance()->PlaySound(L"Ladder.wav", SOUND_EFFECT, 0.5f);
-				m_tLadderSound.m_fTime = 0.f;
-			}
+			m_SoundAlarm_Ladder.On();
+			m_SoundAlarm_Ladder.Update(fDT);
 		}
 
 	
@@ -2547,6 +2537,10 @@ void CPlayer::Initialize_Alarms()
 		CSoundMgr::Get_Instance()->PlaySoundW(L"Footstep.wav", SOUND_EFFECT, 1.f);
 		});
 
+	m_SoundAlarm_Ladder.Set_Alarm(0.4f, [this]()
+		{
+			CSoundMgr::Get_Instance()->PlaySound(L"Ladder.wav", SOUND_EFFECT, 0.5f);
+		});
 }
 
 void CPlayer::Initialize_Timers()
