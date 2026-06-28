@@ -35,10 +35,7 @@ CPlayer::CPlayer()
 
 	m_pSlashes.reserve(3);
 
-	m_tUseItem = { 0.f,0.5f };
-	m_tFootStep = { 0.f,0.4f };
 	m_tLadderSound = { 0.f,0.4f };
-	m_tEnterDeathMenu = { 0.f,3.f };
 	m_tEnd = { 0.f, 9.f };
 	m_tEndWait = { 0.f,5.f };
 
@@ -510,14 +507,14 @@ void CPlayer::Key_Input()
 	}
 	if (CKeyMgr::Get_Instance()->Key_Down('A') && !m_bDownJump && m_eCurState!=CROUCH)
 	{
-		m_tFootStep.m_fTime = 0.f;
+		m_SoundAlarm_FootStep.Off();
 
 		if (m_iJumpCnt < 2)
 		{
 			m_eCurState = JUMP;
 			
 			CSoundMgr::Get_Instance()->PlaySound(L"Player_Jump.wav", SOUND_JUMP, 0.7f);
-			m_tFootStep.m_fTime = 0.f;
+			m_SoundAlarm_FootStep.Off();
 
 			++m_iJumpCnt;
 			m_bJump = true;
@@ -585,8 +582,7 @@ void CPlayer::Key_Input()
 			if (m_iJumpCnt < 2)
 			{
 				m_eCurState = JUMP;
-				m_tFootStep.m_fTime = 0.f;
-
+				m_SoundAlarm_FootStep.Off();
 				++m_iJumpCnt;
 				m_bJump = true;
 				CSoundMgr::Get_Instance()->PlaySound(L"Player_Jump.wav", SOUND_JUMP, 0.7f);
@@ -738,7 +734,7 @@ void CPlayer::Key_Input()
 				m_bMove = false;
 				m_eCurState = IDLE;
 				m_bMoveTime = 0.f;
-				m_tFootStep.m_fTime = 0.f;
+				m_SoundAlarm_FootStep.Off();
 
 				m_bMoveStart = false;
 			}
@@ -753,7 +749,7 @@ void CPlayer::Key_Input()
 					m_eCurState = BREAK;
 				
 			}
-			m_tFootStep.m_fTime = 0.f;
+			m_SoundAlarm_FootStep.Off();
 			m_WalkTimer.Reset();
 		}
 
@@ -2063,13 +2059,8 @@ void CPlayer::Set_State_After_Time()
 		break;
 
 	case WALK:
-		m_tFootStep.m_fTime += fDT;
-		if (m_tFootStep.m_fTime >= m_tFootStep.m_fTimeMax)
-		{
-			CSoundMgr::Get_Instance()->PlaySoundW(L"Footstep.wav", SOUND_EFFECT, 1.f);
-			m_tFootStep.m_fTime = 0.f;
-		}
-
+		m_SoundAlarm_FootStep.On();
+		m_SoundAlarm_FootStep.Update(fDT);
 		break;
 	case BREAK:
 		if (IsAnimeEnd())
@@ -2550,7 +2541,11 @@ void CPlayer::Initialize_Alarms()
 				m_bEnterDeathMenu = true;
 			}
 		});
+	
 
+	m_SoundAlarm_FootStep.Set_Alarm(0.4f, [this]() {
+		CSoundMgr::Get_Instance()->PlaySoundW(L"Footstep.wav", SOUND_EFFECT, 1.f);
+		});
 
 }
 

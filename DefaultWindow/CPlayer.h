@@ -155,15 +155,12 @@ private:
     bool                m_bAttack;
     bool                m_bMove;
     bool                m_bCrouch;
-
-private:
     bool                m_bCharge;
     float               m_bMaxCharge;
     bool                m_bCreateArrow;
     bool                m_bUseItem=false;
 
 private:
-    STATETIME           m_tUseItem;
     bool                m_bMoveStart;
     float                m_bMoveTime;
 
@@ -178,6 +175,8 @@ private:
     Alarm       m_MoveSceneAlarm;
 
     Alarm       m_DeathMenuAlarm;
+    Alarm       m_SoundAlarm_FootStep;
+
 private:
     /*Timer변수들 - N초 체크위해 사용*/
     Timer       m_WalkTimer;
@@ -234,7 +233,6 @@ private:
 
 
 private:
-    STATETIME        m_tEnterDeathMenu;
     bool            m_bEnterDeathMenu=false;
     bool            m_bSave = false;
     bool            m_bTalk = false;
