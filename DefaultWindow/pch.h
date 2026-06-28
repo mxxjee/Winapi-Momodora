@@ -53,6 +53,8 @@ using namespace Gdiplus;
 
 using namespace std;
 
+#include <functional>
+
 // 사욯자 정의 헤더파일
 #include "Define.h"
 #include "struct.h"

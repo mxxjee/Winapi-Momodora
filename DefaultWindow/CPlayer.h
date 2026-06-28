@@ -26,6 +26,10 @@ public:
         DEATH,DEATH_END, 
         END };
 
+    enum class PLAYER_TIMER {
+        INTRO = 2,
+        END = 99
+    };
 public:
     CPlayer();
     virtual ~CPlayer();
@@ -115,6 +119,9 @@ private:
     
     void        Update_DownJump();      //시간에 따른 밑쩜비활성화
 
+public:
+    /*alarm 변수들 세팅하는 함수*/
+    void        Initialize_Alarms();
 
 /// <summary>
 /// //////////////////컷씬전용////////////////
@@ -174,6 +181,11 @@ private:
     float               m_fLandTime;
     
     float               m_fWalkTime;
+
+private:
+    /*Alarm변수들 - N초 후 어떤 내용을 수행한다.*/
+    Alarm       m_IntroAlam;
+
 private:
     bool            m_bLadder;
     bool            m_bChangeDirection;
@@ -205,7 +217,7 @@ private:
 
 private:
     bool        m_bIntro;
-    float        m_bIntroTime;
+
 
     Vec2        m_vColInitPos;
     Vec2        m_vColInitScale;

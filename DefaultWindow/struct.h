@@ -258,3 +258,41 @@ typedef struct tagEventData
 	}
 
 }EVENTDATA;
+
+
+typedef struct Alarm
+{
+	float Elapsed = 0.f; //»Â∏•Ω√∞£
+	float Limit = 0.f;
+	bool        IsRunning = false;
+	bool		Repeat = false;
+	function<void()>        m_AlarmFunc = nullptr;
+
+public:
+	Alarm() {};
+	Alarm(int iLimit, function<void()> Func,bool bRepeat=false)
+		:Limit(iLimit), Elapsed(0.f), IsRunning(false), m_AlarmFunc(Func),Repeat(bRepeat)
+	{
+
+	}
+	void	Set_Alarm(int iLimit, function<void()> Func, bool bRepeat=false) { Limit = iLimit; m_AlarmFunc = Func; Repeat = bRepeat; }
+	void    On() { IsRunning = true; }
+	void    Stop() { IsRunning = false; }
+	void    Off() { IsRunning = false; Elapsed = 0.f; }
+	void Update(const float fTimeDelta)
+	{
+		if (IsRunning)
+		{
+			Elapsed += fTimeDelta;
+			if (Elapsed >= Limit)
+			{
+				if (m_AlarmFunc)
+					m_AlarmFunc();
+
+				if (!Repeat)
+					Off();
+			}
+		}
+
+	}
+};

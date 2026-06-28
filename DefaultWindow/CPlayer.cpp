@@ -27,7 +27,7 @@ CPlayer::CPlayer()
 	m_bFalling(false), m_bAttack(false),m_fDownJumpTime(0.f), m_bMove(false), m_bMoveStart(false), 
 	m_bMoveTime(0.f), m_bChangeDirection(false), m_fTurnTime(0.f), m_fLandTime(0.f), m_fFallingTime(0.f), m_bLadder(false),
 	m_bLadderTriggerEnter(false), m_fWalkTime(0.f), m_bCrouch(false), m_tComboPreTime(0.f), m_TotalCombo(0),
-	m_bCharge(false),m_fChargeTime(0.f),m_fChargeTimeMax(1.f), m_bMaxCharge(false), m_bIntro(true), m_bIntroTime(0.f), m_bPortalEnter(false), m_fPortalTime(0.f),
+	m_bCharge(false),m_fChargeTime(0.f),m_fChargeTimeMax(1.f), m_bMaxCharge(false), m_bIntro(true), m_bPortalEnter(false), m_fPortalTime(0.f),
 	m_ePreStage(STAGE_TYPE::END), m_pHpBar(nullptr), m_fOffSetPower(0.f), m_bCreateArrow(false), m_pItemUseParticle(nullptr)
 {
 	ZeroMemory(&m_tComboInfo, sizeof(COMBOINFO));
@@ -78,13 +78,9 @@ void CPlayer::Initialize()
 	m_fSpeed = 300.f;
 	m_fDistance = 100.f;
 	m_vMoveDir = Vec2::Right();
-
 	m_tAttackInfo = { 1, 0.1f, 0.f };
-
 	m_pFrameKey = L"Player_Right";
-	
 	hMemDC = CBmpMgr::Get_Instance()->Find_Image(m_pFrameKey);
-
 
 
 	m_tFrame.iPosX = 1;
@@ -94,7 +90,7 @@ void CPlayer::Initialize()
 	m_tFrame.iFrameStart = 0;
 	m_tFrame.iFrameEnd = 5;
 	m_tFrame.iMotion = 0;
-	m_tFrame.dwTime = GetTickCount();
+	m_tFrame.dwTime = GetTickCount64();
 	m_tFrame.dwSpeed = 200;
 
 	m_tAttackInfo = { 1, 0.1f, 0.f };
@@ -113,18 +109,16 @@ void CPlayer::Initialize()
 	m_bCanDead = true;
 	CInventoryMgr::Get_Instance()->Set_Owner(this);
 
+	//알람 구조체 변수들을 초기화한다.
+	Initialize_Alarms();
+
 
 }
 
 int CPlayer::Update()
 {
 	if (m_bIntro)
-	{
-		m_bIntroTime += fDT;
-		if (m_bIntroTime > 2.f)
-			m_bIntro = false;
-
-	}
+		m_IntroAlam.Update(fDT);
 	
 
 	if (m_eCurState == DEATH_END)
@@ -2365,6 +2359,14 @@ void CPlayer::Update_DownJump()
 			m_fDownJumpTime = 0.f;
 		}
 	}
+}
+
+void CPlayer::Initialize_Alarms()
+{
+	//Alarm.Set_Alarm(N초후, 실행시킬 함수)
+	m_IntroAlam.Set_Alarm(ENUM_TO_UINT(PLAYER_TIMER::INTRO), [this]() {m_bIntro = false;});
+	m_IntroAlam.On();
+
 }
 
 void CPlayer::OffSet_End()
