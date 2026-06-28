@@ -2075,17 +2075,9 @@ void CPlayer::Set_State_After_Time()
 	{
 
 	case CPlayer::TURN:
-		//m_TurnAlarm.On();
-		//m_TurnAlarm.Update(fDT);
-		m_fTurnTime += fDT;
+		m_TurnAlarm.On();
+		m_TurnAlarm.Update(fDT);
 		m_fSpeed = 100.f;
-
-		if (m_fTurnTime > 0.2f)
-		{
-			m_eCurState = IDLE;
-			m_fTurnTime = 0.f;
-			m_fSpeed = 300.f;
-		}
 		break;
 
 	case WALK:
@@ -2368,8 +2360,7 @@ void CPlayer::Initialize_Alarms()
 	
 	m_MoveAlarm.Set_Alarm(0.4f,[this]() {m_bMoveStart = false; });
 
-	
-
+	m_TurnAlarm.Set_Alarm(0.2f, [this]() {m_eCurState = IDLE; m_fSpeed = 200.f; });
 }
 
 void CPlayer::Initialize_Timers()
