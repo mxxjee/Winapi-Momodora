@@ -43,22 +43,10 @@ void CSaveMgr::Save_Data()
 	SAVEDATA	pData		=	Make_SaveData();
 	EVENTDATA	pEventData  =	Make_EventData();
 
-
-	//문자열 길이부터저장
-	DWORD dwLen = pData.m_CurTime.length();
-
-	//기본 세이브 데이터
-	WriteFile(hFile, &(dwLen), sizeof(DWORD), &dwByte, nullptr);
-	WriteFile(hFile, pData.m_CurTime.c_str(), sizeof(wchar_t) * dwLen, &dwByte, nullptr);
-	Write_Value(hFile, pData.m_CurScene, dwByte);
-	Write_Value(hFile, pData.m_iHp, dwByte);
-	Write_Value(hFile, pData.m_iCoins, dwByte);
-
-	//이벤트데이터
-	Write_Value(hFile, pEventData.m_bGetFlower, dwByte);
-	Write_Value(hFile, pEventData.m_bKillMonsters, dwByte);
-	Write_Value(hFile, pEventData.m_bOpen4Stage, dwByte);
-
+	Write_SaveData(hFile, pData,dwByte);
+	Write_EventData(hFile, pEventData, dwByte);
+	
+	
 	//인벤토리
 	CInventoryMgr::Get_Instance()->Save(hFile, pData);
 	CloseHandle(hFile);
@@ -96,7 +84,6 @@ void CSaveMgr::Load_Data()
 	if (INVALID_HANDLE_VALUE == hFile) return;
 
 	DWORD			dwByte(0);
-	
 	SAVEDATA		pData{};
 	EVENTDATA		pEventData{};
 	DWORD			dwLen=0;
@@ -105,32 +92,17 @@ void CSaveMgr::Load_Data()
 	BOOL b=ReadFile(hFile, &dwLen, sizeof(DWORD), &dwByte, nullptr);
 	pData.m_CurTime.resize(dwLen);
 
-	while (true)
-	{
-		b=ReadFile(hFile, &pData.m_CurTime[0], sizeof(wchar_t) * dwLen, &dwByte, nullptr);
-		
-		//기본 세이브데이터
-		Read_Value(hFile, pData.m_CurScene, dwByte);
-		Read_Value(hFile, pData.m_iHp, dwByte);
-		Read_Value(hFile, pData.m_iCoins, dwByte);
+	Read_SaveData(hFile, pData, dwByte);
+	Read_EventData(hFile, pEventData, dwByte);
 
-		//이벤트데이터
-		Read_Value(hFile, pEventData.m_bGetFlower, dwByte);
-		Read_Value(hFile, pEventData.m_bKillMonsters, dwByte);
-		Read_Value(hFile, pEventData.m_bOpen4Stage, dwByte);
+	//Read_Inventory
+	CInventoryMgr::Get_Instance()->Load(hFile, pData);
+	CInventoryMgr::Get_Instance()->Set_CoinCount(pData.m_iCoins);
 
-		//인벤토리읽어오기.
-		CInventoryMgr::Get_Instance()->Load(hFile, pData);
-		CInventoryMgr::Get_Instance()->Set_CoinCount(pData.m_iCoins);
-		if (dwByte == 0) break;
-
-		m_pSaveDatas[m_CurIdx] = pData;
-		Apply_Event(pEventData);
-	}
-
+	//Apply
+	m_pSaveDatas[m_CurIdx] = pData;
+	Apply_Event(pEventData);
 	CloseHandle(hFile);
-
-
 }
 
 wstring CSaveMgr::GetCurrentTimeWstring()
@@ -167,6 +139,46 @@ EVENTDATA CSaveMgr::Make_EventData()
 	EventData.m_bOpen4Stage		=	CStageManager::Get_Instance()->Get_m_bOpen4Stage();
 
 	return EventData;
+}
+
+void CSaveMgr::Write_SaveData(HANDLE hFile, const SAVEDATA& data,DWORD& dwByte)
+{
+	//문자열 길이부터저장
+	DWORD dwLen = data.m_CurTime.length();
+
+	//기본 세이브 데이터
+	WriteFile(hFile, &(dwLen), sizeof(DWORD), &dwByte, nullptr);
+	WriteFile(hFile, data.m_CurTime.c_str(), sizeof(wchar_t) * dwLen, &dwByte, nullptr);
+
+	Write_Value(hFile, data.m_CurScene, dwByte);
+	Write_Value(hFile, data.m_iHp, dwByte);
+	Write_Value(hFile, data.m_iCoins, dwByte);
+}
+
+void CSaveMgr::Write_EventData(HANDLE hFile, const EVENTDATA& data, DWORD& dwByte)
+{
+	Write_Value(hFile, data.m_bGetFlower, dwByte);
+	Write_Value(hFile, data.m_bKillMonsters, dwByte);
+	Write_Value(hFile, data.m_bOpen4Stage, dwByte);
+}
+
+void CSaveMgr::Read_SaveData(HANDLE hFile, SAVEDATA& data, DWORD& dwByte)
+{
+	DWORD dwLen = data.m_CurTime.length();
+	ReadFile(hFile, &data.m_CurTime[0], sizeof(wchar_t) * dwLen, &dwByte, nullptr);
+
+
+	Read_Value(hFile, data.m_CurScene, dwByte);
+	Read_Value(hFile, data.m_iHp, dwByte);
+	Read_Value(hFile, data.m_iCoins, dwByte);
+}
+
+void CSaveMgr::Read_EventData(HANDLE hFile, EVENTDATA& data, DWORD& dwByte)
+{
+	Read_Value(hFile, data.m_bGetFlower, dwByte);
+	Read_Value(hFile, data.m_bKillMonsters, dwByte);
+	Read_Value(hFile, data.m_bOpen4Stage, dwByte);
+
 }
 
 void CSaveMgr::Apply_Event(const EVENTDATA& data)
