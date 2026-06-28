@@ -24,8 +24,8 @@
 
 CPlayer::CPlayer()
 	:m_bJump(false), m_fTime(0.f), m_iJumpCnt(0), m_bDownJump(false), m_eCurState(IDLE), m_ePreState(END),
-	m_bFalling(false), m_bAttack(false),m_fDownJumpTime(0.f), m_bMove(false), m_bMoveStart(false), 
-	m_bMoveTime(0.f), m_bChangeDirection(false), m_fTurnTime(0.f), m_fLandTime(0.f), m_fFallingTime(0.f), m_bLadder(false),
+	m_bFalling(false), m_bAttack(false),m_bMove(false), m_bMoveStart(false), 
+	m_bMoveTime(0.f), m_bChangeDirection(false), m_fTurnTime(0.f), m_fLandTime(0.f), m_bLadder(false),
 	m_bLadderTriggerEnter(false), m_fWalkTime(0.f), m_bCrouch(false), m_tComboPreTime(0.f), m_TotalCombo(0),
 	m_bCharge(false),m_fChargeTime(0.f),m_fChargeTimeMax(1.f), m_bMaxCharge(false), m_bIntro(true), m_bPortalEnter(false), m_fPortalTime(0.f),
 	m_ePreStage(STAGE_TYPE::END), m_pHpBar(nullptr), m_fOffSetPower(0.f), m_bCreateArrow(false), m_pItemUseParticle(nullptr)
@@ -2322,23 +2322,11 @@ void CPlayer::OnFalling()
 	CheckTrue(m_eCurState == HIT);
 
 	m_bFalling = true;
-	m_fFallingTime += fDT;
+	m_FallingAlarm.On();
+	m_FallingAlarm.Update(fDT);
 	CheckTrue(m_bLadderTrigger);
 	
-
-	if (m_bJump)
-	{
-		if (m_fFallingTime > 0.5f)
-		{
-			m_bJump = false;
-			if (m_eCurState != JUMP_ATTACK && m_eCurState!=JUMP_BOW)
-				m_eCurState = FALLING;
-			m_fFallingTime = 0.f;
-
-		}
-	}
-
-	else
+	if (!m_bJump)
 	{
 		if (m_eCurState != JUMP_ATTACK && m_eCurState != JUMP_BOW && !m_bIntro)
 			m_eCurState = FALLING;
@@ -2352,20 +2340,34 @@ void CPlayer::Update_DownJump()
 
 	if (m_bDownJump)
 	{
-		m_fDownJumpTime += fDT;
-		if (m_fDownJumpTime > 0.2) // 0.3초 동안 라인 무시
-		{
-			m_bDownJump = false;
-			m_fDownJumpTime = 0.f;
-		}
+		m_DownJumpAlarm.On();
+		m_DownJumpAlarm.Update(fDT);
+	
 	}
 }
 
 void CPlayer::Initialize_Alarms()
 {
 	//Alarm.Set_Alarm(N초후, 실행시킬 함수)
-	m_IntroAlam.Set_Alarm(ENUM_TO_UINT(PLAYER_TIMER::INTRO), [this]() {m_bIntro = false;});
+	//인트로 알람
+	m_IntroAlam.Set_Alarm(2.f, [this]() {m_bIntro = false;});
 	m_IntroAlam.On();
+
+	//Falling 알람
+	m_FallingAlarm.Set_Alarm(0.5f, [this]()
+	{	
+		if (m_bJump)
+		{
+			m_bJump = false;
+			if (m_eCurState != JUMP_ATTACK && m_eCurState != JUMP_BOW)
+				m_eCurState = FALLING;
+		}
+	});
+
+
+		
+	m_DownJumpAlarm.Set_Alarm(0.2f, [this]() {m_bDownJump = false;});
+	
 
 }
 

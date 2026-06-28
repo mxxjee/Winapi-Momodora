@@ -26,10 +26,6 @@ public:
         DEATH,DEATH_END, 
         END };
 
-    enum class PLAYER_TIMER {
-        INTRO = 2,
-        END = 99
-    };
 public:
     CPlayer();
     virtual ~CPlayer();
@@ -185,6 +181,8 @@ private:
 private:
     /*Alarm변수들 - N초 후 어떤 내용을 수행한다.*/
     Alarm       m_IntroAlam;
+    Alarm       m_FallingAlarm;
+    Alarm       m_DownJumpAlarm;
 
 private:
     bool            m_bLadder;

@@ -270,12 +270,12 @@ typedef struct Alarm
 
 public:
 	Alarm() {};
-	Alarm(int iLimit, function<void()> Func,bool bRepeat=false)
-		:Limit(iLimit), Elapsed(0.f), IsRunning(false), m_AlarmFunc(Func),Repeat(bRepeat)
+	Alarm(float fLimit, function<void()> Func,bool bRepeat=false)
+		:Limit(fLimit), Elapsed(0.f), IsRunning(false), m_AlarmFunc(Func),Repeat(bRepeat)
 	{
 
 	}
-	void	Set_Alarm(int iLimit, function<void()> Func, bool bRepeat=false) { Limit = iLimit; m_AlarmFunc = Func; Repeat = bRepeat; }
+	void	Set_Alarm(float fLimit, function<void()> Func, bool bRepeat=false) { Limit = fLimit; m_AlarmFunc = Func; Repeat = bRepeat; }
 	void    On() { IsRunning = true; }
 	void    Stop() { IsRunning = false; }
 	void    Off() { IsRunning = false; Elapsed = 0.f; }
