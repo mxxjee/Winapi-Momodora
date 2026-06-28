@@ -116,8 +116,9 @@ private:
     void        Update_DownJump();      //시간에 따른 밑쩜비활성화
 
 public:
-    /*alarm 변수들 세팅하는 함수*/
+    /*alarm / Timer 변수들 세팅하는 함수*/
     void        Initialize_Alarms();
+    void        Initialize_Timers();
 
 /// <summary>
 /// //////////////////컷씬전용////////////////
@@ -139,10 +140,7 @@ private:
     bool                m_bDownJump;
     float               m_fDownJumpTime;
 
-
-    float               m_fTime;
     int                 m_iJumpCnt;
-
     float               m_fOffSetPower;
 
     /*Anim 관련 시간/bool 변수들*/
@@ -169,20 +167,23 @@ private:
 
 private:
     STATETIME           m_tUseItem;
-
     bool                m_bMoveStart;
     float                m_bMoveTime;
 
     float               m_fTurnTime;
-    float               m_fLandTime;
-    
-    float               m_fWalkTime;
+
 
 private:
-    /*Alarm변수들 - N초 후 어떤 내용을 수행한다.*/
+    /*Alarm변수들 - 자동으로 N초 후 어떤 내용을 수행한다.*/
     Alarm       m_IntroAlam;
     Alarm       m_FallingAlarm;
     Alarm       m_DownJumpAlarm;
+    Alarm       m_MoveAlarm;
+    Alarm       m_TurnAlarm;
+private:
+    /*Timer변수들 - N초 체크위해 사용*/
+    Timer       m_WalkTimer;
+    
 
 private:
     bool            m_bLadder;
@@ -195,13 +196,6 @@ private:
      int            m_TotalCombo;
      DWORD          m_tComboPreTime;
 
-private:
-    HDC			m_hStretch;
-    HDC         m_hDeadStetch;
-    HDC         m_TargetStertch;
-
-
-    HDC         hMemDC;
         
 
 private:
@@ -215,8 +209,6 @@ private:
 
 private:
     bool        m_bIntro;
-
-
     Vec2        m_vColInitPos;
     Vec2        m_vColInitScale;
  
@@ -258,5 +250,13 @@ private:
     
     bool            m_bEnd = false;
     bool            m_bCoinEnd = false;
+
+
+
+private:
+    HDC			m_hStretch;
+    HDC         m_hDeadStetch;
+    HDC         m_TargetStertch;
+    HDC         hMemDC;
 };
 

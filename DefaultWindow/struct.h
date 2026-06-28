@@ -279,6 +279,8 @@ public:
 	void    On() { IsRunning = true; }
 	void    Stop() { IsRunning = false; }
 	void    Off() { IsRunning = false; Elapsed = 0.f; }
+	bool	Is_Running() { return IsRunning; }
+
 	void Update(const float fTimeDelta)
 	{
 		if (IsRunning)
@@ -295,4 +297,17 @@ public:
 		}
 
 	}
+};
+
+typedef struct Timer
+{
+	float Elapsed = 0.f; //흐른시간
+	float Limit = 0.f;	//최소 기준 시간
+
+	void	Set_Timer(float fLimit)			{ Limit = fLimit; }
+	bool	Is_Over()						{ return Elapsed >= Limit; }
+	void	Reset()							{ Elapsed = 0.f; }
+	void	Update(float fTimeDelta)		{Elapsed += fTimeDelta;}
+
+
 };

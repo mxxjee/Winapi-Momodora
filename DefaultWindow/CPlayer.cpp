@@ -23,10 +23,10 @@
 #include "CDropMgr.h"
 
 CPlayer::CPlayer()
-	:m_bJump(false), m_fTime(0.f), m_iJumpCnt(0), m_bDownJump(false), m_eCurState(IDLE), m_ePreState(END),
+	:m_bJump(false), m_iJumpCnt(0), m_bDownJump(false), m_eCurState(IDLE), m_ePreState(END),
 	m_bFalling(false), m_bAttack(false),m_bMove(false), m_bMoveStart(false), 
-	m_bMoveTime(0.f), m_bChangeDirection(false), m_fTurnTime(0.f), m_fLandTime(0.f), m_bLadder(false),
-	m_bLadderTriggerEnter(false), m_fWalkTime(0.f), m_bCrouch(false), m_tComboPreTime(0.f), m_TotalCombo(0),
+	m_bMoveTime(0.f), m_bChangeDirection(false), m_fTurnTime(0.f), m_bLadder(false),
+	m_bLadderTriggerEnter(false), m_bCrouch(false), m_tComboPreTime(0.f), m_TotalCombo(0),
 	m_bCharge(false),m_fChargeTime(0.f),m_fChargeTimeMax(1.f), m_bMaxCharge(false), m_bIntro(true), m_bPortalEnter(false), m_fPortalTime(0.f),
 	m_ePreStage(STAGE_TYPE::END), m_pHpBar(nullptr), m_fOffSetPower(0.f), m_bCreateArrow(false), m_pItemUseParticle(nullptr)
 {
@@ -109,9 +109,9 @@ void CPlayer::Initialize()
 	m_bCanDead = true;
 	CInventoryMgr::Get_Instance()->Set_Owner(this);
 
-	//알람 구조체 변수들을 초기화한다.
+	//알람,타이머 구조체 변수들을 초기화한다.
 	Initialize_Alarms();
-
+	Initialize_Timers();
 
 }
 
@@ -668,7 +668,8 @@ void CPlayer::Key_Input()
 			m_vMoveDir.x = -1.f;
 			m_bMove = true;
 			m_bMoveStart = true;
-			m_fWalkTime += fDT;
+			m_WalkTimer.Update(fDT);
+
 
 			CheckTrue(m_eCurState == TURN);
 			CheckTrue(m_eCurState == ROLL);
@@ -676,6 +677,7 @@ void CPlayer::Key_Input()
 			m_vPos.x -= m_fSpeed * fDT;
 
 			CheckTrue(m_eCurState == JUMP);
+
 			if (m_bMoveTime < 0.4f)
 			{
 				m_bMoveTime += fDT;
@@ -698,7 +700,8 @@ void CPlayer::Key_Input()
 			m_vMoveDir.x = 1.f;
 			m_bMove = true;
 			m_bMoveStart = true;
-			m_fWalkTime += fDT;
+
+			m_WalkTimer.Update(fDT);
 
 			CheckTrue(m_eCurState == TURN);
 			CheckTrue(m_eCurState == ROLL);
@@ -749,15 +752,14 @@ void CPlayer::Key_Input()
 
 		if (CKeyMgr::Get_Instance()->Key_Up(VK_RIGHT) || CKeyMgr::Get_Instance()->Key_Up(VK_LEFT) )
 		{
-			if (m_fWalkTime > 1.f)
+			if (m_WalkTimer.Is_Over())
 			{
-				if(!m_bAttack)
+				if (!m_bAttack)
 					m_eCurState = BREAK;
-				m_fWalkTime = 0.f;
-
-
+				
 			}
 			m_tFootStep.m_fTime = 0.f;
+			m_WalkTimer.Reset();
 		}
 
 		//아이템사용
@@ -2073,7 +2075,8 @@ void CPlayer::Set_State_After_Time()
 	{
 
 	case CPlayer::TURN:
-
+		//m_TurnAlarm.On();
+		//m_TurnAlarm.Update(fDT);
 		m_fTurnTime += fDT;
 		m_fSpeed = 100.f;
 
@@ -2101,12 +2104,9 @@ void CPlayer::Set_State_After_Time()
 		break;
 
 	case LAND:
-		m_fLandTime += fDT;
 		if (IsAnimeEnd())
-		{
 			m_eCurState = IDLE;
-			m_fLandTime = 0.f;
-		}
+		
 		break;
 
 	case LADDER_ENTER:
@@ -2365,10 +2365,16 @@ void CPlayer::Initialize_Alarms()
 	});
 
 
-		
-	m_DownJumpAlarm.Set_Alarm(0.2f, [this]() {m_bDownJump = false;});
+	
+	m_MoveAlarm.Set_Alarm(0.4f,[this]() {m_bMoveStart = false; });
+
 	
 
+}
+
+void CPlayer::Initialize_Timers()
+{
+	m_WalkTimer.Set_Timer(0.3f);
 }
 
 void CPlayer::OffSet_End()
