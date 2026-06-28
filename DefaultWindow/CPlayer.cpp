@@ -107,15 +107,11 @@ void CPlayer::Initialize()
 	CUI* pHpBar = CUIMgr::Get_Instance()->Get_HpBar();
 
 	m_pHpBar = dynamic_cast<CHPBar*>(pHpBar);
-
+	m_pHpBar->Init_HpBar(m_iHP);
 	InvincibleSetOn();
 
 	m_bCanDead = true;
 	CInventoryMgr::Get_Instance()->Set_Owner(this);
-
-	m_pHpBar->Set_CurrentBar(m_iHP);
-	m_pHpBar->Get_DamageBar()->Set_SkipDamageAnim(true);
-	m_pHpBar->Set_DamageBar(m_iHP);
 
 
 }

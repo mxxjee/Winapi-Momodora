@@ -19,6 +19,8 @@ public:
     virtual void Render(HDC hDC) override;
     virtual void Release() override;
 
+public:
+    void    Init_HpBar(int iHp);
 
 public:
     CBar* Get_DamageBar() { return m_pDamageBar; }
