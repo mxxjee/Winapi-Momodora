@@ -184,6 +184,9 @@ private:
     Alarm               m_MoveSceneAlarm;
 
     Alarm               m_DeathMenuAlarm;
+    Alarm               m_EndAlarm;
+    Alarm               m_EndWaitAlarm;
+
     Alarm               m_SoundAlarm_FootStep;
     Alarm               m_SoundAlarm_Ladder;
 
@@ -222,14 +225,6 @@ private:
     bool                m_bEnterDeathMenu=false;
     bool                m_bSave = false;
     bool                m_bTalk = false;
-
-
-
-private:
-    STATETIME           m_tEnd;
-    STATETIME           m_tEndWait;
-
-    
     bool                m_bEnd = false;
     bool                m_bCoinEnd = false;
 
