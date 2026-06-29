@@ -21,13 +21,37 @@ public:
 public:
 	void				Save_Data();
 	void				Load_Data();		//각 슬롯이 가지고있는 세이브파일 불러오기.
+	template			<typename T>
+	void				Write_Value(HANDLE& hFile, const T& value,DWORD dwByte)
+	{
+		WriteFile(hFile, &value, sizeof(T), &dwByte, nullptr);
+	}
+
+	template			<typename T>
+	void				Read_Value(HANDLE& hFile, T& value, DWORD dwByte)
+	{
+		ReadFile(hFile, &value, sizeof(T), &dwByte, nullptr);
+	}
 
 
 public:
 	SAVEDATA			Load_Game() { return m_pSaveDatas[m_CurIdx]; }
 
 private:
+	/*Save & Load 시 사용하는 구조체 만들고 세팅하는 함수*/
 	wstring				GetCurrentTimeWstring();
+	SAVEDATA			Make_SaveData();
+	EVENTDATA			Make_EventData();
+
+
+	void				Write_SaveData(HANDLE hFile, const SAVEDATA& data,	DWORD& dwByte);
+	void				Write_EventData(HANDLE hFile, const EVENTDATA& data, DWORD& dwByte);
+
+	void				Read_SaveData(HANDLE hFile, SAVEDATA& data, DWORD& dwByte);
+	void				Read_EventData(HANDLE hFile, EVENTDATA& data, DWORD& dwByte);
+
+
+	void				Apply_Event(const EVENTDATA& data);
 
 
 public:
