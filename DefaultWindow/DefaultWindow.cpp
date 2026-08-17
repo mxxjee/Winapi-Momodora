@@ -22,13 +22,15 @@ ULONG_PTR g_GdiPlusToken;                   //GDI + 초기화 내용 저장
 
 
 // 이 코드 모듈에 포함된 함수의 선언을 전달합니다:
-ATOM                MyRegisterClass(HINSTANCE hInstance);
-BOOL                InitInstance(HINSTANCE, int);
-LRESULT CALLBACK    WndProc(HWND, UINT, WPARAM, LPARAM);
-INT_PTR CALLBACK    About(HWND, UINT, WPARAM, LPARAM);
+ATOM                MyRegisterClass(HINSTANCE hInstance);       // 윈도우 창을 만들기 위한 클래스 정보를 등록하는 함수 
+BOOL                InitInstance(HINSTANCE, int);               // 실제 윈도우 창을 만들고 창을 업데이트하는 함수
+LRESULT CALLBACK    WndProc(HWND, UINT, WPARAM, LPARAM);        // 윈도우 프로시저 : 실제 메세지 처리 함수 (WM_PAINT, WM_KEYDOWN 등)
+INT_PTR CALLBACK    About(HWND, UINT, WPARAM, LPARAM);          // 도움말->정보 창의 메세지 처리
 void InitGDIPlus();
 void ShutdownGDIPlus();
 
+
+//wWinMain - WinAPI 프로그램의 실제 진입점
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance,         // 메모리에 할당되는 실 객체, 현재 프로그램의 고유 식별 번호 저장 용도
                      _In_opt_ HINSTANCE hPrevInstance,  // 전에 실행되었던 인스턴스 핸들(사용 안하기 때문에 NULL)
                      _In_ LPWSTR    lpCmdLine,          // 
@@ -45,11 +47,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,         // 메모리에 할당�
     // TODO: 여기에 코드를 입력합니다.
 
     // 전역 문자열을 초기화합니다.
+    // Resource -> String Table에서 정의한 문자열을 읽어와서 값 복사
+    // 프로그램 실행 시 title을 정의
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
     LoadStringW(hInstance, IDC_DEFAULTWINDOW, szWindowClass, MAX_LOADSTRING);
+    
+    // 윈도우 정보 등록
     MyRegisterClass(hInstance);
 
-    // 애플리케이션 초기화를 수행합니다:
+    // 애플리케이션 초기화를 수행합니다:윈도우 창 생성
     if (!InitInstance (hInstance, nCmdShow))
     {
         return FALSE;
@@ -65,9 +71,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,         // 메모리에 할당�
     CMainGame       MainGame;
     MainGame.Initialize();
 
-    // 기본 메시지 루프입니다:
+    // 기본 메시지 루프입니다:PeekMessage함수를 통해 메세지 큐에 있는 메세지들을 엿보고,
+    // 메세지가 없는 경우 false를, 메세지가 있는 경우 true를 반환한다.
     while (true)
     {
+        //마지막 인자를 PM_REMOVE로 사용했으므로, 메세지가 있는 경우 꺼낸다.
         if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
         {
             if (WM_QUIT == msg.message)
@@ -76,15 +84,19 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,         // 메모리에 할당�
                 break;
             }
 
+            // 키보드 / 마우스 윈도우 메세지를 해석하여 WndProc로 보내는 함수
+            // hAccelTable은 단축키 테이블인데 ,단축키 눌렀을때 메세지를 처리하는 함수
+            // 현재 메세지가 단축키 메세지인지 검사하고, 맞으면 단축키 명령을 처리
             if (!TranslateAccelerator(msg.hwnd, hAccelTable, &msg))
             {
+                //키보드 입력 메시지를 문자 메시지로 만드는 함수
                 TranslateMessage(&msg);
                 DispatchMessage(&msg);
             }
         }
 
         else
-        {                       // 114
+        {                      
             MainGame.Update();
             MainGame.Late_Update();
             MainGame.Render();
@@ -95,8 +107,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,         // 메모리에 할당�
     }
 
     return (int) msg.wParam;
-}  // 
-
+}  
 
 
 //
@@ -181,8 +192,8 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
       return FALSE;
    }
 
-   g_hWnd = hWnd;
-  
+   g_hWnd = hWnd;   //이 윈도우 창 핸들을 전역적으로 사용하기 위해
+
 
    ShowWindow(hWnd, nCmdShow);
    UpdateWindow(hWnd);

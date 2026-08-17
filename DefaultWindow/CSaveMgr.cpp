@@ -139,7 +139,7 @@ SAVEDATA CSaveMgr::Make_SaveData()
 	// 현재 플레이어 객체를 CCharacter 타입으로 얻어온다.
 	// 캐릭터의 체력과 보유한 코인을 저장한다.
 	CCharacter* pCharacter = dynamic_cast<CCharacter*>(CStageManager::Get_Instance()->GetPlayer());
-	CheckNull(pCharacter);
+	CheckNullResult(pCharacter, SAVEDATA());
 	Data.m_iHp = pCharacter->Get_Hp();
 	Data.m_iCoins = CInventoryMgr::Get_Instance()->Get_CoinCount();
 
