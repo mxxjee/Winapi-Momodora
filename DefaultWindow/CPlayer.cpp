@@ -23,24 +23,17 @@
 #include "CDropMgr.h"
 
 CPlayer::CPlayer()
-	:m_bJump(false), m_fTime(0.f), m_iJumpCnt(0), m_bDownJump(false), m_eCurState(IDLE), m_ePreState(END),
-	m_bFalling(false), m_bAttack(false),m_fDownJumpTime(0.f), m_bMove(false), m_bMoveStart(false), 
-	m_bMoveTime(0.f), m_bChangeDirection(false), m_fTurnTime(0.f), m_fLandTime(0.f), m_fFallingTime(0.f), m_bLadder(false),
-	m_bLadderTriggerEnter(false), m_fWalkTime(0.f), m_bCrouch(false), m_tComboPreTime(0.f), m_TotalCombo(0),
-	m_bCharge(false),m_fChargeTime(0.f),m_fChargeTimeMax(1.f), m_bMaxCharge(false), m_bIntro(true), m_bIntroTime(0.f), m_bPortalEnter(false), m_fPortalTime(0.f),
+	:m_bJump(false), m_iJumpCnt(0), m_bDownJump(false), m_eCurState(IDLE), m_ePreState(END),
+	m_bFalling(false), m_bAttack(false),m_bMove(false), m_bMoveStart(false), 
+	m_bMoveTime(0.f), m_bChangeDirection(false),m_bLadder(false),
+	m_bLadderTriggerEnter(false), m_bCrouch(false), m_tComboPreTime(0.f), m_TotalCombo(0),
+	m_bCharge(false), m_bMaxCharge(false), m_bIntro(true), m_bPortalEnter(false),
 	m_ePreStage(STAGE_TYPE::END), m_pHpBar(nullptr), m_fOffSetPower(0.f), m_bCreateArrow(false), m_pItemUseParticle(nullptr)
 {
 	ZeroMemory(&m_tComboInfo, sizeof(COMBOINFO));
 	ZeroMemory(&m_vColInitScale, sizeof(Vec2));
 
 	m_pSlashes.reserve(3);
-
-	m_tUseItem = { 0.f,0.5f };
-	m_tFootStep = { 0.f,0.4f };
-	m_tLadderSound = { 0.f,0.4f };
-	m_tEnterDeathMenu = { 0.f,3.f };
-	m_tEnd = { 0.f, 9.f };
-	m_tEndWait = { 0.f,5.f };
 
 }
 
@@ -78,13 +71,9 @@ void CPlayer::Initialize()
 	m_fSpeed = 300.f;
 	m_fDistance = 100.f;
 	m_vMoveDir = Vec2::Right();
-
 	m_tAttackInfo = { 1, 0.1f, 0.f };
-
 	m_pFrameKey = L"Player_Right";
-	
 	hMemDC = CBmpMgr::Get_Instance()->Find_Image(m_pFrameKey);
-
 
 
 	m_tFrame.iPosX = 1;
@@ -94,7 +83,7 @@ void CPlayer::Initialize()
 	m_tFrame.iFrameStart = 0;
 	m_tFrame.iFrameEnd = 5;
 	m_tFrame.iMotion = 0;
-	m_tFrame.dwTime = GetTickCount();
+	m_tFrame.dwTime = GetTickCount64();
 	m_tFrame.dwSpeed = 200;
 
 	m_tAttackInfo = { 1, 0.1f, 0.f };
@@ -107,43 +96,34 @@ void CPlayer::Initialize()
 	CUI* pHpBar = CUIMgr::Get_Instance()->Get_HpBar();
 
 	m_pHpBar = dynamic_cast<CHPBar*>(pHpBar);
-
+	m_pHpBar->Init_HpBar(m_iHP);
 	InvincibleSetOn();
 
 	m_bCanDead = true;
 	CInventoryMgr::Get_Instance()->Set_Owner(this);
 
-	m_pHpBar->Set_CurrentBar(m_iHP);
-	m_pHpBar->Get_DamageBar()->Set_SkipDamageAnim(true);
-	m_pHpBar->Set_DamageBar(m_iHP);
-
+	//알람,타이머 구조체 변수들을 초기화한다.
+	Initialize_Alarms();
+	Initialize_Timers();
 
 }
 
 int CPlayer::Update()
 {
 	if (m_bIntro)
-	{
-		m_bIntroTime += fDT;
-		if (m_bIntroTime > 2.f)
-			m_bIntro = false;
-
-	}
+		m_IntroAlam.Update(fDT);
 	
 
 	if (m_eCurState == DEATH_END)
 	{
-		m_tEnterDeathMenu.m_fTime += fDT;
+		m_DeathMenuAlarm.On();
+		m_DeathMenuAlarm.Update(fDT);
 		if (IsAnimeEnd())
 			m_bStopFrame = true;
 
-		if (m_tEnterDeathMenu.m_fTime >= m_tEnterDeathMenu.m_fTimeMax && m_bStopFrame &&!m_bEnterDeathMenu)
-		{
-			CStageManager::Get_Instance()->Reset_Alpha();
-			CStageManager::Get_Instance()->SetChangeScene(true, STAGE_TYPE::DEATHMENU);
-			m_bEnterDeathMenu = true;
+		if (!m_DeathMenuAlarm.Is_Running())
 			return NOEVENT;
-		}
+	
 
 	}
 
@@ -353,14 +333,6 @@ void CPlayer::Render(HDC hDC)
 
 	if (m_bUseItem)
 		m_pItemUseParticle->Render(hDC);
-
-	//LPCWSTR szState = GetStateName(m_eCurState);
-
-	//CDebugManager::PrintState(hDC, szState, m_vPos.x + iScrollX - 30, m_vPos.y + iScrollY - 70);
-//	CDebugManager::PrintValue(hDC, CScrollMgr::Get_Instance()->Get_ScrollX(), m_vPos.x + iScrollX - 30, m_vPos.y + iScrollY - 90);
-
-	//CDebugManager::PrintValue(hDC, m_tComboInfo.m_iCombo, m_vPos.x + iScrollX + 60, m_vPos.y + iScrollY - 70);
-	//CDebugManager::PrintValue(hDC, CInventoryMgr::Get_Instance()->Get_CoinCount(), m_vPos.x + iScrollX + 60, m_vPos.y + iScrollY - 100);
 }
 
 void CPlayer::Release()
@@ -442,8 +414,6 @@ void CPlayer::Create_Arrow()
 		CStageManager::Get_Instance()->GetCurScene()->AddObject(pArrow, OBJID::OBJ_ARROW);
 		CSoundMgr::Get_Instance()->PlaySound(L"Arrow.wav", SOUND_EFFECT, 1.f);
 		m_bCreateArrow = true;
-
-		m_fChargeTime = 0.f;
 		m_bCharge = false;
 
 		return;
@@ -479,7 +449,7 @@ void CPlayer::Create_Arrow()
 			
 
 		}
-		m_fChargeTime = 0.f;
+		m_ChargeTimer.Reset();
 		m_bMaxCharge = false;
 		m_bCharge = false;
 	}
@@ -525,14 +495,14 @@ void CPlayer::Key_Input()
 	}
 	if (CKeyMgr::Get_Instance()->Key_Down('A') && !m_bDownJump && m_eCurState!=CROUCH)
 	{
-		m_tFootStep.m_fTime = 0.f;
+		m_SoundAlarm_FootStep.Off();
 
 		if (m_iJumpCnt < 2)
 		{
 			m_eCurState = JUMP;
 			
 			CSoundMgr::Get_Instance()->PlaySound(L"Player_Jump.wav", SOUND_JUMP, 0.7f);
-			m_tFootStep.m_fTime = 0.f;
+			m_SoundAlarm_FootStep.Off();
 
 			++m_iJumpCnt;
 			m_bJump = true;
@@ -600,8 +570,7 @@ void CPlayer::Key_Input()
 			if (m_iJumpCnt < 2)
 			{
 				m_eCurState = JUMP;
-				m_tFootStep.m_fTime = 0.f;
-
+				m_SoundAlarm_FootStep.Off();
 				++m_iJumpCnt;
 				m_bJump = true;
 				CSoundMgr::Get_Instance()->PlaySound(L"Player_Jump.wav", SOUND_JUMP, 0.7f);
@@ -618,8 +587,6 @@ void CPlayer::Key_Input()
 
 					else
 						m_vVelocity = Vec2(0.f, 500.f);
-
-					//m_bJump = false;
 				}
 			}
 		}
@@ -629,12 +596,8 @@ void CPlayer::Key_Input()
 			m_vPos.y -= (m_fSpeed*0.5f) * fDT;
 			m_eCurState = LADDER_UP;
 
-			m_tLadderSound.m_fTime += fDT;
-			if (m_tLadderSound.m_fTime >= m_tLadderSound.m_fTimeMax)
-			{
-				CSoundMgr::Get_Instance()->PlaySound(L"Ladder.wav", SOUND_EFFECT, 0.5f);
-				m_tLadderSound.m_fTime = 0.f;
-			}
+			m_SoundAlarm_Ladder.On();
+			m_SoundAlarm_Ladder.Update(fDT);
 		}
 
 		if (CKeyMgr::Get_Instance()->Key_Pressing(VK_DOWN))
@@ -642,12 +605,8 @@ void CPlayer::Key_Input()
 			m_vPos.y += m_fSpeed * fDT;
 			m_eCurState = LADDER_DOWN;
 
-			m_tLadderSound.m_fTime += fDT;
-			if (m_tLadderSound.m_fTime >= m_tLadderSound.m_fTimeMax)
-			{
-				CSoundMgr::Get_Instance()->PlaySound(L"Ladder.wav", SOUND_EFFECT, 0.5f);
-				m_tLadderSound.m_fTime = 0.f;
-			}
+			m_SoundAlarm_Ladder.On();
+			m_SoundAlarm_Ladder.Update(fDT);
 		}
 
 	
@@ -678,7 +637,8 @@ void CPlayer::Key_Input()
 			m_vMoveDir.x = -1.f;
 			m_bMove = true;
 			m_bMoveStart = true;
-			m_fWalkTime += fDT;
+			m_WalkTimer.Update(fDT);
+
 
 			CheckTrue(m_eCurState == TURN);
 			CheckTrue(m_eCurState == ROLL);
@@ -686,6 +646,7 @@ void CPlayer::Key_Input()
 			m_vPos.x -= m_fSpeed * fDT;
 
 			CheckTrue(m_eCurState == JUMP);
+
 			if (m_bMoveTime < 0.4f)
 			{
 				m_bMoveTime += fDT;
@@ -708,7 +669,8 @@ void CPlayer::Key_Input()
 			m_vMoveDir.x = 1.f;
 			m_bMove = true;
 			m_bMoveStart = true;
-			m_fWalkTime += fDT;
+
+			m_WalkTimer.Update(fDT);
 
 			CheckTrue(m_eCurState == TURN);
 			CheckTrue(m_eCurState == ROLL);
@@ -750,7 +712,7 @@ void CPlayer::Key_Input()
 				m_bMove = false;
 				m_eCurState = IDLE;
 				m_bMoveTime = 0.f;
-				m_tFootStep.m_fTime = 0.f;
+				m_SoundAlarm_FootStep.Off();
 
 				m_bMoveStart = false;
 			}
@@ -759,15 +721,14 @@ void CPlayer::Key_Input()
 
 		if (CKeyMgr::Get_Instance()->Key_Up(VK_RIGHT) || CKeyMgr::Get_Instance()->Key_Up(VK_LEFT) )
 		{
-			if (m_fWalkTime > 1.f)
+			if (m_WalkTimer.Is_Over())
 			{
-				if(!m_bAttack)
+				if (!m_bAttack)
 					m_eCurState = BREAK;
-				m_fWalkTime = 0.f;
-
-
+				
 			}
-			m_tFootStep.m_fTime = 0.f;
+			m_SoundAlarm_FootStep.Off();
+			m_WalkTimer.Reset();
 		}
 
 		//아이템사용
@@ -901,7 +862,7 @@ void CPlayer::Attack()
 void CPlayer::BowAttack()
 {
 	CheckTrue(m_bAttack);
-	m_fChargeTime = 0.f;
+	m_ChargeTimer.Reset();
 
 	if (m_bFalling || m_bJump)
 	{
@@ -914,34 +875,27 @@ void CPlayer::BowAttack()
 		m_eCurState = BOW;
 
 	m_bAttack = true;
-
-	
-
-
-
 	
 }
 
 void CPlayer::Bow_Charge()
 {
-	
-	m_fChargeTime += fDT;
-	if (m_fChargeTime >1.f)
+	m_ChargeTimer.Update(fDT);
+	if (m_ChargeTimer.Is_Over())
 	{
 		if(!m_bCharge)
 			m_bCharge = true;
 
-		m_pChargeParticle->Play(Vec2::Zero());
-	}
-
-	if (m_fChargeTime > m_fChargeTimeMax)
-	{
 		if (!m_bMaxCharge)
 		{
 			m_bMaxCharge = true;
 			CSoundMgr::Get_Instance()->PlaySoundW(L"Charge.wav", SOUND_CHARGE, 0.6f);
 		}
+
+		m_pChargeParticle->Play(Vec2::Zero());
 	}
+
+
 
 
 }
@@ -1021,14 +975,8 @@ void CPlayer::Change_PortalEnter()
 {
 	if (!m_bPortalEnter)
 	{
-
-		m_fPortalTime += fDT;
-		if (m_fPortalTime > 0.8f)
-		{
-			m_fPortalTime = 0.f;
-			m_bPortalEnter = true;
-		}
-
+		m_MoveSceneAlarm.On();
+		m_MoveSceneAlarm.Update(fDT);
 	}
 }
 
@@ -2014,41 +1962,6 @@ void CPlayer::Talk_End()
 
 }
 
-LPCWSTR CPlayer::GetStateName(STATE eState)
-{
-	switch (eState)
-	{
-	case IDLE:   return L"IDLE";
-	case TURN:	 return L"Turn";
-	case WALK:   return L"WALK";
-	
-	case ATTACK1: return L"ATTACK1";
-	case ATTACK2: return L"ATTACK2";
-	case ATTACK3: return L"ATTACK3";
-
-	case BOW: return L"BOW";
-	case JUMP_BOW: return L"JUMP_BOW";
-	case CROUCH_BOW: return L"CROUCH_BOW";
-
-	case JUMP_ATTACK: return L"JUMP_ATTACK";
-	case WALK_START: return L"WALK_START";
-	case JUMP:   return L"JUMP";
-	case FALLING:	return L"FALLING";
-	case DEATH:  return L"DEATH";
-	case LAND:	return L"LAND";
-	case LADDER_ENTER: return L"LADDER_ENTER";
-	case LADDER_IDLE: return L"LADDER_IDLE";
-	case LADDER_UP:  return L"LADDER_UP";
-	case LADDER_DOWN: return L"LADDER_DOWN";
-	case BREAK:			return L"BREAK";
-	case ROLL:return L"ROLL";
-	case CROUCH : return L"CROUCH";
-	case CROUCH_END: return L"CROUCH_END";
-
-	default:     return L"UNKNOWN";
-	}
-}
-
 void CPlayer::State_Enter()
 {
 	CheckTrue(m_bEnd);
@@ -2083,26 +1996,14 @@ void CPlayer::Set_State_After_Time()
 	{
 
 	case CPlayer::TURN:
-
-		m_fTurnTime += fDT;
+		m_TurnAlarm.On();
+		m_TurnAlarm.Update(fDT);
 		m_fSpeed = 100.f;
-
-		if (m_fTurnTime > 0.2f)
-		{
-			m_eCurState = IDLE;
-			m_fTurnTime = 0.f;
-			m_fSpeed = 300.f;
-		}
 		break;
 
 	case WALK:
-		m_tFootStep.m_fTime += fDT;
-		if (m_tFootStep.m_fTime >= m_tFootStep.m_fTimeMax)
-		{
-			CSoundMgr::Get_Instance()->PlaySoundW(L"Footstep.wav", SOUND_EFFECT, 1.f);
-			m_tFootStep.m_fTime = 0.f;
-		}
-
+		m_SoundAlarm_FootStep.On();
+		m_SoundAlarm_FootStep.Update(fDT);
 		break;
 	case BREAK:
 		if (IsAnimeEnd())
@@ -2111,12 +2012,9 @@ void CPlayer::Set_State_After_Time()
 		break;
 
 	case LAND:
-		m_fLandTime += fDT;
 		if (IsAnimeEnd())
-		{
 			m_eCurState = IDLE;
-			m_fLandTime = 0.f;
-		}
+		
 		break;
 
 	case LADDER_ENTER:
@@ -2274,7 +2172,7 @@ void CPlayer::Set_State_After_Time()
 			m_eCurState = IDLE;
 			m_bAttack = false;
 			m_bCharge = false;
-			m_fChargeTime = 0.f;
+			m_ChargeTimer.Reset();
 			m_bMaxCharge = false;
 			
 		}
@@ -2332,23 +2230,11 @@ void CPlayer::OnFalling()
 	CheckTrue(m_eCurState == HIT);
 
 	m_bFalling = true;
-	m_fFallingTime += fDT;
+	m_FallingAlarm.On();
+	m_FallingAlarm.Update(fDT);
 	CheckTrue(m_bLadderTrigger);
 	
-
-	if (m_bJump)
-	{
-		if (m_fFallingTime > 0.5f)
-		{
-			m_bJump = false;
-			if (m_eCurState != JUMP_ATTACK && m_eCurState!=JUMP_BOW)
-				m_eCurState = FALLING;
-			m_fFallingTime = 0.f;
-
-		}
-	}
-
-	else
+	if (!m_bJump)
 	{
 		if (m_eCurState != JUMP_ATTACK && m_eCurState != JUMP_BOW && !m_bIntro)
 			m_eCurState = FALLING;
@@ -2362,14 +2248,12 @@ void CPlayer::Update_DownJump()
 
 	if (m_bDownJump)
 	{
-		m_fDownJumpTime += fDT;
-		if (m_fDownJumpTime > 0.2) // 0.3초 동안 라인 무시
-		{
-			m_bDownJump = false;
-			m_fDownJumpTime = 0.f;
-		}
+		m_DownJumpAlarm.On();
+		m_DownJumpAlarm.Update(fDT);
+	
 	}
 }
+
 
 void CPlayer::OffSet_End()
 {
@@ -2445,12 +2329,8 @@ void CPlayer::Update_End()
 
 	if (m_eCurState == IDLE)
 	{
-		m_tEnd.m_fTime += fDT;
-		if (m_tEnd.m_fTime >= m_tEnd.m_fTimeMax)
-		{
-			m_eCurState = TALK_START;
-			m_tEnd.m_fTime = 0.f;
-		}
+		m_EndAlarm.On();
+		m_EndAlarm.Update(fDT);
 	}
 
 
@@ -2463,14 +2343,8 @@ void CPlayer::Update_End()
 
 	else if (m_eCurState == TALK)
 	{
-		m_tEndWait.m_fTime += fDT;
-		if (m_tEndWait.m_fTime >= m_tEndWait.m_fTimeMax)
-		{
-			if (IsAnimeEnd())
-				m_eCurState = TALK_END;
-
-		}
-	
+		m_EndWaitAlarm.On();
+		m_EndWaitAlarm.Update(fDT);
 	}
 
 
@@ -2568,7 +2442,66 @@ void CPlayer::GetHit(CColider* _pOther)
 	
 }
 
+//////////////////////////////////////////////////////////////////////////////////////
+void CPlayer::Initialize_Alarms()
+{
+	//Alarm.Set_Alarm(N초후, 실행시킬 함수)
+	//인트로 알람
+	m_IntroAlam.Set_Alarm(2.f, [this]() {m_bIntro = false; });
+	m_IntroAlam.On();
 
+	//Falling 알람
+	m_FallingAlarm.Set_Alarm(0.5f, [this]()
+		{
+			if (m_bJump)
+			{
+				m_bJump = false;
+				if (m_eCurState != JUMP_ATTACK && m_eCurState != JUMP_BOW)
+					m_eCurState = FALLING;
+			}
+		});
+
+
+	m_MoveAlarm.Set_Alarm(0.4f, [this]() {m_bMoveStart = false; });
+	m_TurnAlarm.Set_Alarm(0.2f, [this]() {m_eCurState = IDLE; m_fSpeed = 200.f; });
+	m_MoveSceneAlarm.Set_Alarm(0.8f, [this]() {m_bPortalEnter = true; });
+	m_DeathMenuAlarm.Set_Alarm(1.f, [this]() 
+		{
+			if (m_bStopFrame && !m_bEnterDeathMenu)
+			{
+				CStageManager::Get_Instance()->Reset_Alpha();
+				CStageManager::Get_Instance()->SetChangeScene(true, STAGE_TYPE::DEATHMENU);
+				m_bEnterDeathMenu = true;
+			}
+		});
+	
+	m_EndAlarm.Set_Alarm(9.f, [this]()
+		{
+			m_eCurState = TALK_START;
+		});
+
+	m_EndWaitAlarm.Set_Alarm(5.f, [this]()
+		{
+			if (IsAnimeEnd())
+				m_eCurState = TALK_END;
+		});
+
+
+	m_SoundAlarm_FootStep.Set_Alarm(0.4f, [this]() {
+		CSoundMgr::Get_Instance()->PlaySoundW(L"Footstep.wav", SOUND_EFFECT, 1.f);
+		});
+
+	m_SoundAlarm_Ladder.Set_Alarm(0.4f, [this]()
+		{
+			CSoundMgr::Get_Instance()->PlaySound(L"Ladder.wav", SOUND_EFFECT, 0.5f);
+		});
+}
+
+void CPlayer::Initialize_Timers()
+{
+	m_WalkTimer.Set_Timer(0.3f);
+	m_ChargeTimer.Set_Timer(1.f);
+}
 
 
 

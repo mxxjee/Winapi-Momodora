@@ -31,6 +31,9 @@
 
 #define PlaySoundEffect(str,volume) CSoundMgr::Get_Instance()->PlaySoundW(str,SOUND_EFFECT,volume);
 
+#define ENUM_TO_UINT(x) static_cast<unsigned int>(x)
+
+
 enum DIRECTION
 {
 	LEFT,

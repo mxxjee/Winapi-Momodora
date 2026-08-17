@@ -72,6 +72,14 @@ void CHPBar::Release()
 
 }
 
+void CHPBar::Init_HpBar(int iHp)
+{
+    Set_CurrentBar((float)iHp);
+    Get_DamageBar()->Set_SkipDamageAnim(true);
+    Set_DamageBar((float)iHp);
+
+}
+
 void CHPBar::Set_CurrentBar(float _Value)
 {
     m_pCurrentBar->Set_Value((float)_Value / MAXHP);

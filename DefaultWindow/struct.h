@@ -258,3 +258,56 @@ typedef struct tagEventData
 	}
 
 }EVENTDATA;
+
+
+typedef struct Alarm
+{
+	float Elapsed = 0.f; //흐른시간
+	float Limit = 0.f;
+	bool        IsRunning = false;
+	bool		Repeat = false;
+	function<void()>        m_AlarmFunc = nullptr;
+
+public:
+	Alarm() {};
+	Alarm(float fLimit, function<void()> Func,bool bRepeat=false)
+		:Limit(fLimit), Elapsed(0.f), IsRunning(false), m_AlarmFunc(Func),Repeat(bRepeat)
+	{
+
+	}
+	void	Set_Alarm(float fLimit, function<void()> Func, bool bRepeat=false) { Limit = fLimit; m_AlarmFunc = Func; Repeat = bRepeat; }
+	void    On() { IsRunning = true; }
+	void    Stop() { IsRunning = false; }
+	void    Off() { IsRunning = false; Elapsed = 0.f; }
+	bool	Is_Running() { return IsRunning; }
+
+	void Update(const float fTimeDelta)
+	{
+		if (IsRunning)
+		{
+			Elapsed += fTimeDelta;
+			if (Elapsed >= Limit)
+			{
+				if (m_AlarmFunc)
+					m_AlarmFunc();
+
+				if (!Repeat)
+					Off();
+			}
+		}
+
+	}
+};
+
+typedef struct Timer
+{
+	float Elapsed = 0.f; //흐른시간
+	float Limit = 0.f;	//최소 기준 시간
+
+	void	Set_Timer(float fLimit)			{ Limit = fLimit; }
+	bool	Is_Over()						{ return Elapsed >= Limit; }
+	void	Reset()							{ Elapsed = 0.f; }
+	void	Update(float fTimeDelta)		{Elapsed += fTimeDelta;}
+
+
+};

@@ -47,9 +47,12 @@ void CMainGame::Initialize()
 
 void CMainGame::Update()
 {	
+#ifdef _DEBUG
 	if (CKeyMgr::Get_Instance()->Key_Down('C'))
 		bColRender = !bColRender;
+#endif // _DEBUG
 
+	
 	
 	CTimeManager::Get_Instance()->Update();
 	CGameMgr::Get_Instance()->Update();
@@ -62,7 +65,6 @@ void CMainGame::Update()
 	}
 
 	CUIMgr::Get_Instance()->Update();
-
 	CScrollMgr::Get_Instance()->Update();
 	
 }
@@ -83,14 +85,6 @@ void CMainGame::Render()
 	
 
 	CStageManager::Get_Instance()->Render(hBackDC);
-
-	
-
-	POINT pt;
-	GetCursorPos(&pt);
-	ScreenToClient(g_hWnd, &pt); // 화면 좌표 → 클라이언트 좌표
-
-
 
 	BitBlt(m_DC, 0, 0, WINCX, WINCY,hBackDC,0,0,SRCCOPY);	
 }
